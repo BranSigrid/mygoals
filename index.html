@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FF0 Life OS — Brandon D. Xebec</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void: #0a0a0f;
+  --void2: #0f0f17;
+  --void3: #14141f;
+  --void4: #1a1a28;
+  --void5: #222235;
+  --purple: #7c6ff7;
+  --purple2: #9d98f9;
+  --purple3: #bdb9fb;
+  --purple4: #3d3880;
+  --purple5: #252050;
+  --purple6: #1a1840;
+  --ghost: #e8e8f0;
+  --ghost2: #b0b0c8;
+  --ghost3: #6a6a88;
+  --ghost4: #3a3a55;
+  --green: #3dd68c;
+  --green2: #1a6640;
+  --amber: #f5a623;
+  --amber2: #6b4510;
+  --red: #f04b4b;
+  --teal: #38c9b0;
+  --border: rgba(124,111,247,0.15);
+  --border2: rgba(124,111,247,0.3);
+  --font-display: 'Syne', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--void);
+  color: var(--ghost);
+  font-family: var(--font-display);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Noise texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--void); }
+::-webkit-scrollbar-thumb { background: var(--purple4); border-radius: 2px; }
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  height: 56px;
+  background: rgba(10,10,15,0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-logo {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--purple2);
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+}
+
+.nav-links {
+  display: flex;
+  gap: 0;
+  list-style: none;
+}
+
+.nav-links a {
+  display: block;
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ghost3);
+  text-decoration: none;
+  border-radius: 6px;
+  transition: color 0.2s, background 0.2s;
+}
+
+.nav-links a:hover, .nav-links a.active {
+  color: var(--purple2);
+  background: var(--purple6);
+}
+
+.nav-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--green);
+}
+
+.status-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* MAIN LAYOUT */
+main {
+  padding-top: 56px;
+  position: relative;
+  z-index: 1;
+}
+
+/* HERO */
+.hero {
+  padding: 5rem 2rem 4rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--purple);
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-eyebrow::before {
+  content: '';
+  display: block;
+  width: 24px;
+  height: 1px;
+  background: var(--purple);
+}
+
+.hero h1 {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--ghost);
+  margin-bottom: 1.5rem;
+}
+
+.hero h1 span {
+  color: var(--purple2);
+}
+
+.hero-sub {
+  font-size: 16px;
+  color: var(--ghost3);
+  line-height: 1.7;
+  max-width: 560px;
+  margin-bottom: 2.5rem;
+  font-family: var(--font-mono);
+  font-weight: 300;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  max-width: 600px;
+}
+
+.hero-stat {
+  background: var(--void2);
+  padding: 1.25rem 1rem;
+  text-align: center;
+}
+
+.hero-stat-n {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--purple2);
+  font-family: var(--font-mono);
+  margin-bottom: 4px;
+}
+
+.hero-stat-l {
+  font-size: 10px;
+  color: var(--ghost3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* SECTIONS */
+section {
+  padding: 3rem 2rem;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 2rem;
+}
+
+.section-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 100px;
+  border: 1px solid;
+}
+
+.tag-p { color: var(--purple2); border-color: var(--purple4); background: var(--purple6); }
+.tag-t { color: var(--teal); border-color: rgba(56,201,176,0.3); background: rgba(56,201,176,0.05); }
+.tag-a { color: var(--amber); border-color: rgba(245,166,35,0.3); background: rgba(245,166,35,0.05); }
+.tag-r { color: var(--red); border-color: rgba(240,75,75,0.3); background: rgba(240,75,75,0.05); }
+.tag-g { color: var(--ghost2); border-color: var(--ghost4); background: rgba(168,168,200,0.05); }
+
+.section-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ghost);
+}
+
+.section-time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ghost3);
+  margin-left: auto;
+}
+
+/* PHASE DIVIDER */
+.phase-divider {
+  height: 1px;
+  background: linear-gradient(to right, var(--purple4), transparent);
+  margin: 0 2rem 0;
+  max-width: 1000px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* CARDS GRID */
+.cards-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+@media (max-width: 700px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .hero-stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+.card {
+  background: var(--void2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--purple4), transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.card:hover {
+  border-color: var(--border2);
+  background: var(--void3);
+  transform: translateY(-1px);
+}
+
+.card:hover::before { opacity: 1; }
+
+.card.priority {
+  border-color: rgba(124,111,247,0.4);
+}
+
+.card-icon {
+  font-size: 20px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ghost);
+  margin-bottom: 4px;
+}
+
+.card-desc {
+  font-size: 11px;
+  color: var(--ghost3);
+  line-height: 1.5;
+  font-family: var(--font-mono);
+  font-weight: 300;
+}
+
+.card-badge {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 100px;
+  letter-spacing: 0.05em;
+  font-family: var(--font-mono);
+}
+
+.badge-p { background: var(--purple5); color: var(--purple3); }
+.badge-t { background: rgba(56,201,176,0.1); color: var(--teal); }
+.badge-a { background: rgba(245,166,35,0.1); color: var(--amber); }
+.badge-r { background: rgba(240,75,75,0.1); color: var(--red); }
+.badge-g { background: var(--void4); color: var(--ghost2); }
+.badge-green { background: rgba(61,214,140,0.1); color: var(--green); }
+
+/* SPEED GRID */
+.speed-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 700px) { .speed-grid { grid-template-columns: 1fr; } }
+
+.speed-col {
+  border-radius: 12px;
+  padding: 16px;
+  border: 1px solid;
+}
+
+.speed-fast { background: rgba(61,214,140,0.05); border-color: rgba(61,214,140,0.2); }
+.speed-mid { background: rgba(245,166,35,0.05); border-color: rgba(245,166,35,0.2); }
+.speed-slow { background: rgba(240,75,75,0.05); border-color: rgba(240,75,75,0.2); }
+
+.speed-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+}
+
+.speed-fast .speed-label { color: var(--green); }
+.speed-mid .speed-label { color: var(--amber); }
+.speed-slow .speed-label { color: var(--red); }
+
+.speed-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ghost2);
+  padding: 4px 0;
+  font-family: var(--font-mono);
+  font-weight: 300;
+}
+
+.speed-dot {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.speed-fast .speed-dot { background: var(--green); }
+.speed-mid .speed-dot { background: var(--amber); }
+.speed-slow .speed-dot { background: var(--red); }
+
+/* DOMAIN BARS */
+.domain-list { display: flex; flex-direction: column; gap: 10px; }
+
+.domain-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.domain-name {
+  font-size: 12px;
+  color: var(--ghost2);
+  width: 260px;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-weight: 300;
+}
+
+.domain-track {
+  flex: 1;
+  height: 4px;
+  background: var(--void4);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.domain-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--purple);
+}
+
+.domain-pct {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--purple2);
+  width: 32px;
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+/* RESOURCES */
+.resource-list { display: flex; flex-direction: column; }
+
+.resource-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--void2);
+  transition: background 0.15s;
+}
+
+.resource-row:first-child { border-radius: 12px 12px 0 0; }
+.resource-row:last-child { border-bottom: none; border-radius: 0 0 12px 12px; }
+.resource-row:only-child { border-radius: 12px; }
+.resource-row:hover { background: var(--void3); }
+
+.resource-icon { font-size: 16px; flex-shrink: 0; }
+.resource-name { flex: 1; font-size: 13px; color: var(--ghost); }
+.resource-sub { font-size: 11px; color: var(--ghost3); font-family: var(--font-mono); margin-top: 2px; }
+
+/* SCHEDULE SECTION */
+#schedule { padding: 3rem 2rem; max-width: 1000px; margin: 0 auto; }
+
+.schedule-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.schedule-controls h2 {
+  font-size: 20px;
+  font-weight: 700;
+  flex: 1;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: all 0.15s;
+  border: 1px solid;
+  text-transform: uppercase;
+}
+
+.btn-primary {
+  background: var(--purple5);
+  border-color: var(--purple4);
+  color: var(--purple3);
+}
+
+.btn-primary:hover { background: var(--purple4); border-color: var(--purple); color: var(--purple3); }
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border2);
+  color: var(--ghost3);
+}
+
+.btn-ghost:hover { background: var(--void3); color: var(--ghost); }
+
+.week-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ghost2);
+}
+
+.week-nav button {
+  background: var(--void3);
+  border: 1px solid var(--border);
+  color: var(--ghost2);
+  width: 28px; height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+
+.week-nav button:hover { border-color: var(--purple4); color: var(--purple2); }
+
+/* CALENDAR GRID */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 1.5rem;
+}
+
+.cal-day-header {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ghost3);
+  font-family: var(--font-mono);
+  padding: 6px 0;
+}
+
+.cal-day {
+  background: var(--void2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-height: 90px;
+  padding: 8px;
+  position: relative;
+  transition: border-color 0.2s;
+}
+
+.cal-day.today { border-color: var(--purple4); }
+.cal-day.today .cal-date { color: var(--purple2); }
+
+.cal-day.drag-over {
+  border-color: var(--purple);
+  background: var(--purple6);
+}
+
+.cal-date {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ghost3);
+  font-family: var(--font-mono);
+  margin-bottom: 4px;
+}
+
+.cal-task {
+  background: var(--purple5);
+  border: 1px solid var(--purple4);
+  border-radius: 5px;
+  padding: 3px 6px;
+  font-size: 10px;
+  color: var(--purple3);
+  margin-bottom: 3px;
+  cursor: grab;
+  user-select: none;
+  transition: opacity 0.15s, transform 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-weight: 300;
+  line-height: 1.3;
+}
+
+.cal-task:hover { border-color: var(--purple); transform: scale(1.02); }
+.cal-task.dragging { opacity: 0.4; transform: scale(0.95); }
+
+.cal-task.type-study { background: rgba(124,111,247,0.15); border-color: rgba(124,111,247,0.4); color: var(--purple3); }
+.cal-task.type-build { background: rgba(56,201,176,0.1); border-color: rgba(56,201,176,0.3); color: var(--teal); }
+.cal-task.type-workout { background: rgba(61,214,140,0.1); border-color: rgba(61,214,140,0.3); color: var(--green); }
+.cal-task.type-review { background: rgba(245,166,35,0.1); border-color: rgba(245,166,35,0.3); color: var(--amber); }
+.cal-task.type-rest { background: var(--void4); border-color: var(--ghost4); color: var(--ghost3); }
+
+.cal-task-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.type-study .cal-task-dot { background: var(--purple); }
+.type-build .cal-task-dot { background: var(--teal); }
+.type-workout .cal-task-dot { background: var(--green); }
+.type-review .cal-task-dot { background: var(--amber); }
+.type-rest .cal-task-dot { background: var(--ghost3); }
+
+/* TASK BANK */
+.task-bank {
+  background: var(--void2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 1rem;
+}
+
+.task-bank-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ghost3);
+  font-family: var(--font-mono);
+  margin-bottom: 12px;
+}
+
+.task-bank-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bank-task {
+  background: var(--void3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--ghost2);
+  cursor: grab;
+  user-select: none;
+  transition: all 0.15s;
+  font-family: var(--font-mono);
+  font-weight: 300;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.bank-task:hover { border-color: var(--border2); color: var(--ghost); }
+
+/* ADD TASK MODAL */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--void2);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 24px;
+  width: 400px;
+  max-width: 90vw;
+}
+
+.modal h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 1.25rem;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ghost3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-family: var(--font-mono);
+  margin-bottom: 6px;
+}
+
+.form-input, .form-select {
+  width: 100%;
+  background: var(--void3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: var(--ghost);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.form-input:focus, .form-select:focus { border-color: var(--purple4); }
+.form-select option { background: var(--void3); }
+
+.modal-actions { display: flex; gap: 8px; margin-top: 1.25rem; justify-content: flex-end; }
+
+/* TIMELINE (study weeks) */
+.timeline { display: flex; flex-direction: column; gap: 0; }
+
+.tl-item {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 0 16px;
+  position: relative;
+}
+
+.tl-item::before {
+  content: '';
+  position: absolute;
+  left: 119px;
+  top: 20px;
+  bottom: -8px;
+  width: 1px;
+  background: var(--border);
+}
+
+.tl-item:last-child::before { display: none; }
+
+.tl-left {
+  text-align: right;
+  padding-top: 14px;
+  padding-bottom: 20px;
+}
+
+.tl-week {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--purple);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-family: var(--font-mono);
+}
+
+.tl-dates {
+  font-size: 10px;
+  color: var(--ghost3);
+  font-family: var(--font-mono);
+  margin-top: 2px;
+}
+
+.tl-right {
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  background: var(--void2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  position: relative;
+}
+
+.tl-right::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 18px;
+  width: 8px;
+  height: 1px;
+  background: var(--border);
+}
+
+.tl-dot {
+  position: absolute;
+  left: -20px;
+  top: 15px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--purple);
+  border: 1px solid var(--void);
+}
+
+.tl-phase { background: var(--teal); }
+
+.tl-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.tl-body {
+  font-size: 11px;
+  color: var(--ghost3);
+  line-height: 1.5;
+  font-family: var(--font-mono);
+  font-weight: 300;
+}
+
+/* DAILY BLOCKS */
+.daily-schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.time-block {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 12px 16px;
+  background: var(--void2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.time-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--purple2);
+  font-family: var(--font-mono);
+  padding-top: 1px;
+}
+
+.time-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.time-body {
+  font-size: 11px;
+  color: var(--ghost3);
+  font-family: var(--font-mono);
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+/* RULES CARDS */
+.rules-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.rule-card {
+  background: var(--void2);
+  border: 1px solid rgba(240,75,75,0.3);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.rule-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--red);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rule-body {
+  font-size: 11px;
+  color: var(--ghost3);
+  font-family: var(--font-mono);
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+/* FOOTER */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 2rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ghost4);
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+footer span { color: var(--purple); }
+
+/* PROGRESS BAR */
+.progress-container {
+  background: var(--void2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 1.5rem;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.progress-title { font-size: 13px; font-weight: 600; }
+.progress-pct { font-family: var(--font-mono); font-size: 13px; color: var(--purple2); }
+
+.progress-track {
+  height: 6px;
+  background: var(--void4);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--purple);
+  border-radius: 3px;
+  transition: width 0.6s ease;
+}
+
+.progress-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--ghost3);
+  font-family: var(--font-mono);
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--void3);
+  border: 1px solid var(--purple4);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--purple3);
+  font-family: var(--font-mono);
+  z-index: 999;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">FF0 // Life OS</div>
+  <ul class="nav-links">
+    <li><a href="#roadmap" class="active">Roadmap</a></li>
+    <li><a href="#security">Security+</a></li>
+    <li><a href="#daily">Daily OS</a></li>
+    <li><a href="#schedule">Schedule</a></li>
+  </ul>
+  <div class="nav-status">
+    <div class="status-dot"></div>
+    Active — June 1, 2026
+  </div>
+</nav>
+
+<main>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">FF0 · FacelessFounder0 · Will of D.</div>
+  <h1>The War Map.<br><span>No excuses.</span></h1>
+  <p class="hero-sub">From AV technician to certified, wealthy, free. Every pillar. Every milestone. Every day accounted for. Starting June 1, 2026.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-n">4</div>
+      <div class="hero-stat-l">Phases</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-n">90</div>
+      <div class="hero-stat-l">Days to cert</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-n">3+</div>
+      <div class="hero-stat-l">Years to freedom</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-n">1</div>
+      <div class="hero-stat-l">Mission</div>
+    </div>
+  </div>
+</div>
+
+<!-- ROADMAP -->
+<div id="roadmap">
+
+<!-- PHASE 1 -->
+<section>
+  <div class="section-header">
+    <span class="section-tag tag-p">Phase 1</span>
+    <span class="section-title">Foundation sprint</span>
+    <span class="section-time">June – November 2026 · Months 1–6</span>
+  </div>
+  <div class="cards-grid grid-2" style="margin-bottom:8px">
+    <div class="card priority">
+      <span class="card-icon">🛡</span>
+      <div class="card-title">CompTIA Security+ SY0-701</div>
+      <div class="card-desc">Target: exam booked week 10, passed week 14. 1.5h/day. Pearson VUE at SAINS, Eco Mall Petra Jaya. Highest ROI cert in Malaysia right now.</div>
+      <span class="card-badge badge-p">Priority #1 · ~90 days</span>
+    </div>
+    <div class="card priority">
+      <span class="card-icon">📦</span>
+      <div class="card-title">Gearbase — first paying customer</div>
+      <div class="card-desc">Your own company is customer zero. Inventory tracking, check-in/out, event assignment, boss dashboard. Ship MVP in 8 weeks. Next.js + Supabase.</div>
+      <span class="card-badge badge-p">Priority #2 · 8 weeks</span>
+    </div>
+  </div>
+  <div class="cards-grid grid-3">
+    <div class="card">
+      <span class="card-icon">🚗</span>
+      <div class="card-title">Driving licence</div>
+      <div class="card-desc">Start L licence June. Full licence ~3–4 months. Bezza 1.3 AV after. Mobility = more opportunities unlocked.</div>
+      <span class="card-badge badge-g">Unlock · 3–4 months</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">💪</span>
+      <div class="card-title">Body — PPL 4x/week</div>
+      <div class="card-desc">Non-negotiable daily system. Creatine loaded. Sleep 7–8hrs. Push / Pull / Legs / Full Body rotation. Home workouts.</div>
+      <span class="card-badge badge-green">Daily · forever</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">⏰</span>
+      <div class="card-title">Daily OS — 5AM system</div>
+      <div class="card-desc">5AM wake. Morning: study. Day job. Evening: build + flashcards. Every hour is accounted for. No wasted days.</div>
+      <span class="card-badge badge-g">System · daily</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">🎓</span>
+      <div class="card-title">OUM degree</div>
+      <div class="card-desc">Parallel track. Block 1 evening per week. Don't let it derail Security+. Degree supports GLC applications later.</div>
+      <span class="card-badge badge-g">Parallel · ongoing</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">💻</span>
+      <div class="card-title">Laptop repair income</div>
+      <div class="card-desc">Keep it running. Every RM earned = cert fund + emergency buffer. Side income while building the main pillars.</div>
+      <span class="card-badge badge-g">Income · ongoing</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">𝕏</span>
+      <div class="card-title">FF0 brand — start quiet</div>
+      <div class="card-desc">Post on X 3x/week. Build in public. Faceless mode. No reveal yet. Cybersecurity + founder journey content.</div>
+      <span class="card-badge badge-g">Brand · starts now</span>
+    </div>
+  </div>
+</section>
+
+<div class="phase-divider"></div>
+
+<!-- PHASE 2 -->
+<section>
+  <div class="section-header">
+    <span class="section-tag tag-t">Phase 2</span>
+    <span class="section-title">Momentum</span>
+    <span class="section-time">Dec 2026 – Mid 2027 · Months 7–18</span>
+  </div>
+  <div class="cards-grid grid-2" style="margin-bottom:8px">
+    <div class="card">
+      <span class="card-icon">📜</span>
+      <div class="card-title">Cert stack — CySA+ or AWS</div>
+      <div class="card-desc">Security+ passed → CySA+ for analyst roles or AWS Cloud Practitioner for cloud pivot. Both valued at SAINS, SACOFA, SEB in Sarawak.</div>
+      <span class="card-badge badge-t">Next cert · 3–4 months each</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">🏢</span>
+      <div class="card-title">GLC job application</div>
+      <div class="card-desc">SAINS, SACOFA, SEB, SDEC. Security+ + local degree-in-progress is a strong combo. East Malaysia talent gap is your competitive edge.</div>
+      <span class="card-badge badge-t">Career jump · Month 7+</span>
+    </div>
+  </div>
+  <div class="cards-grid grid-3">
+    <div class="card">
+      <span class="card-icon">🚀</span>
+      <div class="card-title">Gearbase — 2nd customer</div>
+      <div class="card-desc">After company zero, pitch 1–2 external AV/events companies. White-label model. First external MRR. Validate the business.</div>
+      <span class="card-badge badge-t">SaaS · Month 8–12</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">✈️</span>
+      <div class="card-title">Japan trip reward</div>
+      <div class="card-desc">Book this when Security+ passes AND Gearbase hits first paid customer. You earned it. Non-negotiable reward checkpoint.</div>
+      <span class="card-badge badge-t">Reward · Month 9–12</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">🐷</span>
+      <div class="card-title">First savings system</div>
+      <div class="card-desc">50/30/20 rule. Emergency fund 3 months first. Then ASNB or REITs. No lifestyle inflation until Month 12.</div>
+      <span class="card-badge badge-t">Wealth · Month 7+</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">👤</span>
+      <div class="card-title">FF0 — 1K followers</div>
+      <div class="card-desc">Target 1,000 real followers on X by Month 12. Cybersecurity + founder content. Build the audience before the reveal.</div>
+      <span class="card-badge badge-t">Brand · Month 12 target</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">🔧</span>
+      <div class="card-title">Freelance IT services</div>
+      <div class="card-desc">With Security+ in hand, offer SME cybersecurity audits + IT support. Higher margin than hardware repair alone.</div>
+      <span class="card-badge badge-t">Income stream 2 · Month 7+</span>
+    </div>
+  </div>
+</section>
+
+<div class="phase-divider"></div>
+
+<!-- PHASE 3 -->
+<section>
+  <div class="section-header">
+    <span class="section-tag tag-a">Phase 3</span>
+    <span class="section-title">Ascending</span>
+    <span class="section-time">2027 – 2029 · Months 18–42</span>
+  </div>
+  <div class="cards-grid grid-4" style="margin-bottom:8px">
+    <div class="card">
+      <span class="card-icon">📈</span>
+      <div class="card-title">Gearbase — scale MRR</div>
+      <div class="card-desc">5–10 paying companies. Hire 1 part-time dev. Automate onboarding. Target RM10K MRR.</div>
+      <span class="card-badge badge-a">RM10K MRR target</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">🏅</span>
+      <div class="card-title">Senior IT / cyber role</div>
+      <div class="card-desc">2–3 certs stacked + proven SaaS project = strong promotion case or role switch to senior position.</div>
+      <span class="card-badge badge-a">Career · 2027–2028</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">📊</span>
+      <div class="card-title">Serious investing</div>
+      <div class="card-desc">MRR + salary = invest surplus. REITs, index funds, EPF top-up. Let compounding run for years.</div>
+      <span class="card-badge badge-a">Wealth · 2027+</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">🎥</span>
+      <div class="card-title">Content monetization</div>
+      <div class="card-desc">10K+ audience. Paid courses, sponsorships, consulting leads through content. Income stream 3.</div>
+      <span class="card-badge badge-a">Creator · 2028</span>
+    </div>
+  </div>
+  <div class="cards-grid grid-2">
+    <div class="card">
+      <span class="card-icon">🏆</span>
+      <div class="card-title">Advanced certs — CISSP / CEH</div>
+      <div class="card-desc">CISSP requires 5yr experience. Target it in 2028–2029 for maximum salary leverage. Elite tier certification.</div>
+      <span class="card-badge badge-a">Elite tier · 2028–2029</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">🚗</span>
+      <div class="card-title">First car — Bezza 1.3 AV</div>
+      <div class="card-desc">After licence + stable income. ~RM600–700/month hire purchase. Mobility opens every door faster.</div>
+      <span class="card-badge badge-a">Life upgrade · 2027</span>
+    </div>
+  </div>
+</section>
+
+<div class="phase-divider"></div>
+
+<!-- PHASE 4 -->
+<section>
+  <div class="section-header">
+    <span class="section-tag tag-r">Phase 4</span>
+    <span class="section-title">Legacy</span>
+    <span class="section-time">2029 and beyond · The dream made real</span>
+  </div>
+  <div class="cards-grid grid-3" style="margin-bottom:8px">
+    <div class="card">
+      <span class="card-icon">👑</span>
+      <div class="card-title">Financial freedom</div>
+      <div class="card-desc">Gearbase MRR + investments + content income covers all life costs. Work is a choice, not a requirement.</div>
+      <span class="card-badge badge-r">The goal</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">🚘</span>
+      <div class="card-title">BMW M4 Competition</div>
+      <div class="card-desc">The anchor. It means the system worked. Every boring 5AM study session, every late build session — this is what it feeds.</div>
+      <span class="card-badge badge-r">Anchor dream</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">🏎</span>
+      <div class="card-title">Porsche 911 GT3</div>
+      <div class="card-desc">The second anchor. The one you get when Gearbase is self-sustaining and you've built something that lasts.</div>
+      <span class="card-badge badge-r">Ultimate anchor</span>
+    </div>
+  </div>
+  <div class="cards-grid grid-2">
+    <div class="card">
+      <span class="card-icon">⚡</span>
+      <div class="card-title">The reveal — Brandon D. Xebec</div>
+      <div class="card-desc">The Will of D. When the audience, the certs, the SaaS, and the identity all converge. Timed for maximum impact. You'll know when.</div>
+      <span class="card-badge badge-r">Identity moment</span>
+    </div>
+    <div class="card">
+      <span class="card-icon">🌏</span>
+      <div class="card-title">Most respected in Sarawak IT</div>
+      <div class="card-desc">Certs, product, content, community. People know the name before they meet you. That's the legacy.</div>
+      <span class="card-badge badge-r">Legacy</span>
+    </div>
+  </div>
+</section>
+
+<div class="phase-divider"></div>
+
+<!-- SPEED SECTION -->
+<section>
+  <div class="section-header">
+    <span class="section-tag tag-g">Reality check</span>
+    <span class="section-title">What's fast vs what takes time</span>
+  </div>
+  <div class="speed-grid">
+    <div class="speed-col speed-fast">
+      <div class="speed-label">⚡ Quick wins — weeks</div>
+      <div class="speed-item"><div class="speed-dot"></div>Daily OS running</div>
+      <div class="speed-item"><div class="speed-dot"></div>Gearbase MVP shipped</div>
+      <div class="speed-item"><div class="speed-dot"></div>FF0 X account posting</div>
+      <div class="speed-item"><div class="speed-dot"></div>L licence started</div>
+      <div class="speed-item"><div class="speed-dot"></div>Repair income flowing</div>
+    </div>
+    <div class="speed-col speed-mid">
+      <div class="speed-label">⏳ Takes months</div>
+      <div class="speed-item"><div class="speed-dot"></div>Security+ passed</div>
+      <div class="speed-item"><div class="speed-dot"></div>Full driving licence</div>
+      <div class="speed-item"><div class="speed-dot"></div>First paying Gearbase customer</div>
+      <div class="speed-item"><div class="speed-dot"></div>GLC job offer</div>
+      <div class="speed-item"><div class="speed-dot"></div>1K X followers</div>
+    </div>
+    <div class="speed-col speed-slow">
+      <div class="speed-label">🗓 Takes years</div>
+      <div class="speed-item"><div class="speed-dot"></div>CISSP certification</div>
+      <div class="speed-item"><div class="speed-dot"></div>Gearbase scale MRR</div>
+      <div class="speed-item"><div class="speed-dot"></div>Financial independence</div>
+      <div class="speed-item"><div class="speed-dot"></div>BMW M4 / 911 GT3</div>
+      <div class="speed-item"><div class="speed-dot"></div>OUM degree</div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="phase-divider"></div>
+
+<!-- SECURITY+ DEEP DIVE -->
+<div id="security">
+<section>
+  <div class="section-header">
+    <span class="section-tag tag-p">Security+</span>
+    <span class="section-title">SY0-701 — full 90-day study plan</span>
+    <span class="section-time">June 1 – Aug 29, 2026</span>
+  </div>
+
+  <div class="progress-container">
+    <div class="progress-header">
+      <span class="progress-title">Study progress</span>
+      <span class="progress-pct" id="study-pct">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="study-bar" style="width:0%"></div></div>
+    <div class="progress-labels">
+      <span>Jun 1</span>
+      <span>Dom 1–2</span>
+      <span>Dom 3–4</span>
+      <span>Dom 5–6</span>
+      <span>Mocks</span>
+      <span>Exam</span>
+    </div>
+  </div>
+
+  <div style="background:var(--void2);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:1.5rem">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+      <span style="font-size:13px;font-weight:600">Exam breakdown — domain weights</span>
+    </div>
+    <div class="domain-list">
+      <div class="domain-row">
+        <div class="domain-name">Domain 1 — General security concepts</div>
+        <div class="domain-track"><div class="domain-fill" style="width:12%"></div></div>
+        <div class="domain-pct">12%</div>
+      </div>
+      <div class="domain-row">
+        <div class="domain-name">Domain 2 — Threats, vulnerabilities & mitigations</div>
+        <div class="domain-track"><div class="domain-fill" style="width:22%"></div></div>
+        <div class="domain-pct">22%</div>
+      </div>
+      <div class="domain-row">
+        <div class="domain-name">Domain 3 — Security architecture</div>
+        <div class="domain-track"><div class="domain-fill" style="width:18%"></div></div>
+        <div class="domain-pct">18%</div>
+      </div>
+      <div class="domain-row">
+        <div class="domain-name">Domain 4 — Security operations</div>
+        <div class="domain-track"><div class="domain-fill" style="width:28%"></div></div>
+        <div class="domain-pct">28%</div>
+      </div>
+      <div class="domain-row">
+        <div class="domain-name">Domain 5 — Security program management</div>
+        <div class="domain-track"><div class="domain-fill" style="width:10%"></div></div>
+        <div class="domain-pct">10%</div>
+      </div>
+      <div class="domain-row">
+        <div class="domain-name">Domain 6 — Cryptography & PKI</div>
+        <div class="domain-track"><div class="domain-fill" style="width:10%"></div></div>
+        <div class="domain-pct">10%</div>
+      </div>
+    </div>
+    <div style="margin-top:12px;font-size:10px;color:var(--ghost3);font-family:var(--font-mono)">90 questions · 90 mins · passing score 750/900 · mix of MCQ and performance-based questions</div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-week">Weeks 1–2</div><div class="tl-dates">Jun 1–14</div></div>
+      <div class="tl-right">
+        <div class="tl-dot"></div>
+        <div class="tl-title">Domain 1 — General security concepts</div>
+        <div class="tl-body">Security controls, basic cryptography, authentication methods, security frameworks (NIST, ISO 27001), zero trust, physical security. Build your foundation vocabulary. Every later domain references this.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-week">Weeks 3–4</div><div class="tl-dates">Jun 15–28</div></div>
+      <div class="tl-right">
+        <div class="tl-dot"></div>
+        <div class="tl-title">Domain 2 — Threats, vulnerabilities & mitigations (22%)</div>
+        <div class="tl-body">Malware types, social engineering, vulnerability scanning, threat intelligence, attack vectors, incident response basics. Heaviest exam weight — give it full attention. Don't rush through.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-week">Weeks 5–6</div><div class="tl-dates">Jun 29–Jul 12</div></div>
+      <div class="tl-right">
+        <div class="tl-dot"></div>
+        <div class="tl-title">Domain 3 — Security architecture</div>
+        <div class="tl-body">Cloud security, network segmentation, firewalls, VPNs, SD-WAN, secure infrastructure design. Directly relevant to your AV network experience — connect it to real setups you've done.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-week">Weeks 7–8</div><div class="tl-dates">Jul 13–26</div></div>
+      <div class="tl-right">
+        <div class="tl-dot"></div>
+        <div class="tl-title">Domain 4 — Security operations (28%)</div>
+        <div class="tl-body">Biggest domain. Log monitoring, SIEM, endpoint security, identity management, incident response, digital forensics. Learn every term cold. Over-invest here — it's 28% of your score.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-week">Week 9</div><div class="tl-dates">Jul 27–Aug 2</div></div>
+      <div class="tl-right">
+        <div class="tl-dot"></div>
+        <div class="tl-title">Domains 5 & 6 — Program management + Cryptography</div>
+        <div class="tl-body">Risk management, compliance, data privacy, PKI, TLS, hashing, symmetric vs asymmetric encryption. Shorter domains but crypto trips many people — don't skim. Memorise the algorithms.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-week">Week 10</div><div class="tl-dates">Aug 3–8</div></div>
+      <div class="tl-right">
+        <div class="tl-dot" style="background:var(--teal)"></div>
+        <div class="tl-title">Full review pass</div>
+        <div class="tl-body">Re-read all notes. Flashcard all acronyms. Identify every weak area. No new material — reinforcement only. Write out weak domain terms by hand.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-week">Week 11</div><div class="tl-dates">Aug 9–15</div></div>
+      <div class="tl-right">
+        <div class="tl-dot" style="background:var(--teal)"></div>
+        <div class="tl-title">First full mock exam</div>
+        <div class="tl-body">90-question timed mock. Simulate exam conditions completely. Expect 60–70% first time — that's normal and fine. Score honestly, then map every wrong answer to its domain.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-week">Week 12</div><div class="tl-dates">Aug 16–22</div></div>
+      <div class="tl-right">
+        <div class="tl-dot" style="background:var(--teal)"></div>
+        <div class="tl-title">Fix weak domains</div>
+        <div class="tl-body">Take mock score → identify bottom 2 domains → spend full week reviewing only those. Read, flashcard, PBQ practice. No other domains this week.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-week">Week 13</div><div class="tl-dates">Aug 23–29</div></div>
+      <div class="tl-right">
+        <div class="tl-dot" style="background:var(--teal)"></div>
+        <div class="tl-title">Mock #2 + PBQ drills</div>
+        <div class="tl-body">Full timed mock #2. Target 80%+. Drill performance-based questions separately — they simulate real tasks like configuring firewalls, reading logs, analysing attack scenarios.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-week">Week 14</div><div class="tl-dates">Aug 30–Sep 7</div></div>
+      <div class="tl-right">
+        <div class="tl-dot" style="background:var(--amber)"></div>
+        <div class="tl-title">Final polish — book the exam</div>
+        <div class="tl-body">Mock #3. If scoring 80%+ consistently → book exam at SAINS Pearson VUE for mid-September. Final acronym sweep. Rest 2 full days before exam day. Sleep 8 hours the night before.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resources -->
+  <div style="margin-top:1.5rem">
+    <div style="font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ghost3);font-family:var(--font-mono);margin-bottom:10px">Study resources</div>
+    <div class="resource-list">
+      <div class="resource-row">
+        <span class="resource-icon">▶</span>
+        <div><div class="resource-name">Professor Messer SY0-701 — full YouTube playlist</div><div class="resource-sub">Best free resource. Watch every video in order. ThinkPad only.</div></div>
+        <span class="card-badge badge-green" style="flex-shrink:0">Free</span>
+      </div>
+      <div class="resource-row">
+        <span class="resource-icon">🃏</span>
+        <div><div class="resource-name">Anki — pre-made SY0-701 flashcard deck</div><div class="resource-sub">Download AnkiWeb deck. Review 20–30 cards daily from day 1. Spaced repetition.</div></div>
+        <span class="card-badge badge-green" style="flex-shrink:0">Free</span>
+      </div>
+      <div class="resource-row">
+        <span class="resource-icon">📖</span>
+        <div><div class="resource-name">Mike Chapple & Seidl — Security+ Study Guide</div><div class="resource-sub">Standard textbook. Read alongside Professor Messer videos.</div></div>
+        <span class="card-badge badge-a" style="flex-shrink:0">~RM120</span>
+      </div>
+      <div class="resource-row">
+        <span class="resource-icon">📝</span>
+        <div><div class="resource-name">Jason Dion practice exams (Udemy)</div><div class="resource-sub">6 full mock exams. Best mock bank. Buy on sale ~RM30–50.</div></div>
+        <span class="card-badge badge-a" style="flex-shrink:0">~RM35 sale</span>
+      </div>
+      <div class="resource-row">
+        <span class="resource-icon">🔬</span>
+        <div><div class="resource-name">TryHackMe — Pre-Security path</div><div class="resource-sub">Free hands-on labs. 1 room/week to reinforce concepts practically.</div></div>
+        <span class="card-badge badge-green" style="flex-shrink:0">Free tier</span>
+      </div>
+      <div class="resource-row">
+        <span class="resource-icon">📍</span>
+        <div><div class="resource-name">SAINS Training Centre — Pearson VUE, Eco Mall Petra Jaya, Kuching</div><div class="resource-sub">Your exam centre. Book once scoring 80%+ on mocks. ~USD 380 exam fee.</div></div>
+        <span class="card-badge badge-a" style="flex-shrink:0">~RM1,700</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules -->
+  <div style="margin-top:1.5rem">
+    <div style="font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ghost3);font-family:var(--font-mono);margin-bottom:10px">Rules that decide if you pass or fail</div>
+    <div class="rules-grid">
+      <div class="rule-card">
+        <div class="rule-title">⚠ PBQs — don't ignore these</div>
+        <div class="rule-body">Performance-based questions simulate real tasks. Most people fail because they've never practiced one. Drill from week 8 onwards. TryHackMe helps here.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-title">⚠ Acronyms will kill you</div>
+        <div class="rule-body">200+ acronyms. AAA, CIA triad, PKI, SIEM, IDS/IPS, SOAR, MFA, RBAC, ABAC… Know every single one cold. Anki deck from day 1.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-title">⚠ Domain 4 is 28% — your pass lives here</div>
+        <div class="rule-body">Security operations. Log analysis, SIEM, endpoint detection, IR procedures. Over-invest here. Two full weeks minimum.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-title">⚠ Don't book until 80%+ on mocks</div>
+        <div class="rule-body">Mock score = actual score ±5%. Consistently 80–85% on Dion mocks = ready. Below that, don't waste RM1,700. Wait one more week.</div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="phase-divider"></div>
+
+<!-- DAILY OS -->
+<div id="daily">
+<section>
+  <div class="section-header">
+    <span class="section-tag tag-g">Daily OS</span>
+    <span class="section-title">Your daily schedule — built around your life</span>
+    <span class="section-time">Every day from June 1</span>
+  </div>
+  <div class="daily-schedule">
+    <div class="time-block">
+      <div class="time-label">5:00 AM</div>
+      <div>
+        <div class="time-title">Wake — zero friction start</div>
+        <div class="time-body">Water immediately. Creatine. No phone for 10 minutes. Brain is fresh — protect that state.</div>
+      </div>
+    </div>
+    <div class="time-block">
+      <div class="time-label">5:10 – 5:50</div>
+      <div>
+        <div class="time-title">Security+ deep study block (40 min)</div>
+        <div class="time-body">New material or domain review. Professor Messer video or textbook reading. ThinkPad T480 only. No Gearbase, no X, no distractions.</div>
+      </div>
+    </div>
+    <div class="time-block">
+      <div class="time-label">5:50 – 6:00</div>
+      <div>
+        <div class="time-title">Write 3 key terms from today's session</div>
+        <div class="time-body">Forces active recall. Takes 10 minutes. Compounds over 90 days into a complete self-made reference sheet.</div>
+      </div>
+    </div>
+    <div class="time-block">
+      <div class="time-label">Day job</div>
+      <div>
+        <div class="time-title">AV technician — show up, perform, observe</div>
+        <div class="time-body">Every AV setup is a network security scenario in disguise. VLANs, access control, device management. Connect it to what you're studying.</div>
+      </div>
+    </div>
+    <div class="time-block">
+      <div class="time-label">Commute</div>
+      <div>
+        <div class="time-title">Professor Messer podcast / CertMike audio</div>
+        <div class="time-body">Xiaomi 15T Pro. Passive reinforcement while you travel. No effort required — just listen.</div>
+      </div>
+    </div>
+    <div class="time-block">
+      <div class="time-label">7:00 – 7:30 PM</div>
+      <div>
+        <div class="time-title">Arrive home — decompress</div>
+        <div class="time-body">Eat. Reset. Don't jump straight into study. Brain needs 30 minutes off the day job before it can absorb new material.</div>
+      </div>
+    </div>
+    <div class="time-block">
+      <div class="time-label">7:30 – 8:15</div>
+      <div>
+        <div class="time-title">Workout — PPL rotation (45 min)</div>
+        <div class="time-body">Non-negotiable. Push / Pull / Legs / Full Body. Home workout. Protects energy, mood, sleep quality. Skip this and everything else degrades.</div>
+      </div>
+    </div>
+    <div class="time-block">
+      <div class="time-label">8:30 – 9:15</div>
+      <div>
+        <div class="time-title">Gearbase build session (45 min)</div>
+        <div class="time-body">Deep work on ThinkPad. One feature only per session. No tab hopping. git add → commit → push when done. Consistent daily shipping compounds fast.</div>
+      </div>
+    </div>
+    <div class="time-block">
+      <div class="time-label">9:15 – 9:45</div>
+      <div>
+        <div class="time-title">Anki flashcards / practice questions (30 min)</div>
+        <div class="time-body">20–30 cards or 10 Jason Dion practice questions. Spaced repetition locks knowledge. Do this every single evening without exception.</div>
+      </div>
+    </div>
+    <div class="time-block">
+      <div class="time-label">9:45 – 10:30</div>
+      <div>
+        <div class="time-title">OUM / X post / wind down</div>
+        <div class="time-body">OUM if assignment due. Write one X post as FF0. Then wind down — no new heavy content. Screen off by 10:30. Sleep by 11PM hard limit.</div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="phase-divider"></div>
+
+<!-- INTERACTIVE SCHEDULE -->
+<div id="schedule">
+  <div style="padding:3rem 2rem;max-width:1000px;margin:0 auto">
+    <div class="schedule-controls">
+      <h2>Weekly schedule</h2>
+      <div class="week-nav">
+        <button onclick="changeWeek(-1)" aria-label="Previous week">‹</button>
+        <span id="week-label">Week 1 — Jun 1–7</span>
+        <button onclick="changeWeek(1)" aria-label="Next week">›</button>
+      </div>
+      <button class="btn btn-primary" onclick="openModal()">+ Add task</button>
+      <button class="btn btn-ghost" onclick="resetWeek()">Reset week</button>
+    </div>
+
+    <div style="font-size:11px;color:var(--ghost3);font-family:var(--font-mono);margin-bottom:1rem">
+      Drag tasks between days to reschedule. Click a task to mark complete or delete.
+    </div>
+
+    <div class="calendar-grid" id="cal-headers">
+      <div class="cal-day-header">Mon</div>
+      <div class="cal-day-header">Tue</div>
+      <div class="cal-day-header">Wed</div>
+      <div class="cal-day-header">Thu</div>
+      <div class="cal-day-header">Fri</div>
+      <div class="cal-day-header">Sat</div>
+      <div class="cal-day-header">Sun</div>
+    </div>
+
+    <div class="calendar-grid" id="cal-grid"></div>
+
+    <div class="task-bank">
+      <div class="task-bank-title">Task bank — drag to any day</div>
+      <div class="task-bank-items" id="task-bank"></div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- ADD TASK MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3>Add task</h3>
+    <div class="form-group">
+      <label class="form-label">Task name</label>
+      <input class="form-input" id="task-name" placeholder="e.g. Study Domain 2 — Threats" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Type</label>
+      <select class="form-select" id="task-type">
+        <option value="type-study">Study</option>
+        <option value="type-build">Build (Gearbase)</option>
+        <option value="type-workout">Workout</option>
+        <option value="type-review">Review / Mock</option>
+        <option value="type-rest">Rest / Other</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Day</label>
+      <select class="form-select" id="task-day">
+        <option value="0">Monday</option>
+        <option value="1">Tuesday</option>
+        <option value="2">Wednesday</option>
+        <option value="3">Thursday</option>
+        <option value="4">Friday</option>
+        <option value="5">Saturday</option>
+        <option value="6">Sunday</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="addTask()">Add task</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <p>FF0 Life OS · <span>Brandon D. Xebec</span> · The Will of D. · Started June 1, 2026<br>
+  <span style="color:var(--ghost4)">Every day you show up is a day the dream gets closer.</span></p>
+</footer>
+
+<script>
+const WEEK_STARTS = [
+  'Jun 1','Jun 8','Jun 15','Jun 22','Jun 29',
+  'Jul 6','Jul 13','Jul 20','Jul 27',
+  'Aug 3','Aug 10','Aug 17','Aug 24',
+  'Sep 1'
+];
+const WEEK_ENDS = [
+  'Jun 7','Jun 14','Jun 21','Jun 28','Jul 5',
+  'Jul 12','Jul 19','Jul 26','Aug 2',
+  'Aug 9','Aug 16','Aug 23','Aug 30',
+  'Sep 7'
+];
+
+let currentWeek = 0;
+let scheduleData = {};
+let draggedTask = null;
+let dragSource = null;
+
+const DEFAULT_TASKS = {
+  0: [
+    {id:uid(),text:'Security+ Domain study',type:'type-study'},
+    {id:uid(),text:'Gearbase build session',type:'type-build'},
+    {id:uid(),text:'PPL workout',type:'type-workout'},
+    {id:uid(),text:'Anki flashcards',type:'type-review'}
+  ],
+  1: [
+    {id:uid(),text:'Security+ Domain study',type:'type-study'},
+    {id:uid(),text:'Gearbase build session',type:'type-build'},
+    {id:uid(),text:'PPL workout',type:'type-workout'},
+    {id:uid(),text:'Anki flashcards',type:'type-review'}
+  ],
+  2: [
+    {id:uid(),text:'Security+ Domain study',type:'type-study'},
+    {id:uid(),text:'Gearbase build session',type:'type-build'},
+    {id:uid(),text:'PPL workout',type:'type-workout'},
+    {id:uid(),text:'Anki flashcards',type:'type-review'}
+  ],
+  3: [
+    {id:uid(),text:'Security+ Domain study',type:'type-study'},
+    {id:uid(),text:'Gearbase build session',type:'type-build'},
+    {id:uid(),text:'PPL workout',type:'type-workout'},
+    {id:uid(),text:'Anki flashcards',type:'type-review'}
+  ],
+  4: [
+    {id:uid(),text:'Security+ Domain study',type:'type-study'},
+    {id:uid(),text:'Gearbase build session',type:'type-build'},
+    {id:uid(),text:'PPL workout',type:'type-workout'},
+    {id:uid(),text:'Anki flashcards',type:'type-review'}
+  ],
+  5: [
+    {id:uid(),text:'Weekly review quiz',type:'type-review'},
+    {id:uid(),text:'Gearbase build session',type:'type-build'},
+    {id:uid(),text:'PPL workout',type:'type-workout'},
+    {id:uid(),text:'X post — FF0',type:'type-rest'}
+  ],
+  6: [
+    {id:uid(),text:'Sunday review ritual',type:'type-review'},
+    {id:uid(),text:'Rest — recharge',type:'type-rest'},
+    {id:uid(),text:'Plan next week',type:'type-rest'}
+  ]
+};
+
+const BANK_TASKS = [
+  {text:'Security+ mock exam',type:'type-review'},
+  {text:'TryHackMe lab',type:'type-study'},
+  {text:'Gearbase — inventory module',type:'type-build'},
+  {text:'Gearbase — checkin/out flow',type:'type-build'},
+  {text:'Driving licence practice',type:'type-rest'},
+  {text:'OUM assignment',type:'type-study'},
+  {text:'Laptop repair job',type:'type-rest'},
+  {text:'X post — FF0',type:'type-rest'},
+  {text:'Acronym drill session',type:'type-review'},
+  {text:'Rest day',type:'type-rest'},
+  {text:'PBQ practice',type:'type-review'},
+  {text:'Read Security+ textbook',type:'type-study'},
+];
+
+function uid() { return '_' + Math.random().toString(36).slice(2,9); }
+
+function getWeekData(week) {
+  if (!scheduleData[week]) {
+    scheduleData[week] = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+    scheduleData[week] = Object.fromEntries(
+      Object.entries(scheduleData[week]).map(([k,v]) => [k, v.map(t => ({...t, id: uid()}))])
+    );
+  }
+  return scheduleData[week];
+}
+
+function renderCalendar() {
+  const grid = document.getElementById('cal-grid');
+  const label = document.getElementById('week-label');
+  const data = getWeekData(currentWeek);
+  const ws = WEEK_STARTS[currentWeek] || `Week ${currentWeek+1}`;
+  const we = WEEK_ENDS[currentWeek] || '';
+  label.textContent = `Week ${currentWeek+1} — ${ws}–${we}`;
+
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  grid.innerHTML = '';
+
+  for (let d = 0; d < 7; d++) {
+    const cell = document.createElement('div');
+    cell.className = 'cal-day' + (currentWeek === 0 && d === 0 ? ' today' : '');
+    cell.dataset.day = d;
+
+    const dateDiv = document.createElement('div');
+    dateDiv.className = 'cal-date';
+    dateDiv.textContent = days[d];
+    cell.appendChild(dateDiv);
+
+    const tasks = data[d] || [];
+    tasks.forEach(task => {
+      const el = createTaskEl(task, d);
+      cell.appendChild(el);
+    });
+
+    cell.addEventListener('dragover', e => { e.preventDefault(); cell.classList.add('drag-over'); });
+    cell.addEventListener('dragleave', () => cell.classList.remove('drag-over'));
+    cell.addEventListener('drop', e => {
+      e.preventDefault();
+      cell.classList.remove('drag-over');
+      if (draggedTask && dragSource !== null) {
+        const wData = getWeekData(currentWeek);
+        const srcTasks = wData[dragSource];
+        const idx = srcTasks.findIndex(t => t.id === draggedTask.id);
+        if (idx !== -1) {
+          const [moved] = srcTasks.splice(idx, 1);
+          if (!wData[d]) wData[d] = [];
+          wData[d].push(moved);
+          showToast('Task moved to ' + days[d]);
+          renderCalendar();
+        }
+      }
+    });
+
+    grid.appendChild(cell);
+  }
+  updateProgress();
+}
+
+function createTaskEl(task, day) {
+  const el = document.createElement('div');
+  el.className = `cal-task ${task.type}`;
+  el.draggable = true;
+  el.innerHTML = `<div class="cal-task-dot"></div>${task.text}`;
+
+  el.addEventListener('dragstart', () => {
+    draggedTask = task;
+    dragSource = day;
+    el.classList.add('dragging');
+  });
+
+  el.addEventListener('dragend', () => {
+    el.classList.remove('dragging');
+    draggedTask = null;
+    dragSource = null;
+  });
+
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    showTaskMenu(task, day, el);
+  });
+
+  return el;
+}
+
+function showTaskMenu(task, day, el) {
+  const existing = document.querySelector('.task-ctx-menu');
+  if (existing) existing.remove();
+
+  const menu = document.createElement('div');
+  menu.className = 'task-ctx-menu';
+  menu.style.cssText = `position:absolute;z-index:150;background:var(--void3);border:1px solid var(--border2);border-radius:8px;padding:4px;min-width:140px;font-family:var(--font-mono);font-size:12px`;
+
+  const actions = [
+    { label: '✓ Mark done', fn: () => {
+      el.style.opacity = '0.4';
+      el.style.textDecoration = 'line-through';
+      showToast('Task marked done');
+      menu.remove();
+    }},
+    { label: '✕ Delete task', fn: () => {
+      const wData = getWeekData(currentWeek);
+      wData[day] = (wData[day] || []).filter(t => t.id !== task.id);
+      showToast('Task removed');
+      menu.remove();
+      renderCalendar();
+    }}
+  ];
+
+  actions.forEach(a => {
+    const btn = document.createElement('div');
+    btn.style.cssText = 'padding:6px 10px;border-radius:5px;cursor:pointer;color:var(--ghost2);transition:background 0.15s';
+    btn.textContent = a.label;
+    btn.onmouseenter = () => btn.style.background = 'var(--void4)';
+    btn.onmouseleave = () => btn.style.background = '';
+    btn.onclick = a.fn;
+    menu.appendChild(btn);
+  });
+
+  const rect = el.getBoundingClientRect();
+  menu.style.top = (rect.bottom + window.scrollY + 4) + 'px';
+  menu.style.left = rect.left + 'px';
+  document.body.appendChild(menu);
+
+  const closeMenu = (e) => {
+    if (!menu.contains(e.target)) { menu.remove(); document.removeEventListener('click', closeMenu); }
+  };
+  setTimeout(() => document.addEventListener('click', closeMenu), 10);
+}
+
+function renderTaskBank() {
+  const bank = document.getElementById('task-bank');
+  bank.innerHTML = '';
+  BANK_TASKS.forEach(t => {
+    const el = document.createElement('div');
+    el.className = `bank-task ${t.type}`;
+    el.draggable = true;
+    el.innerHTML = `<span style="width:5px;height:5px;border-radius:50%;background:currentColor;opacity:0.6;flex-shrink:0"></span>${t.text}`;
+
+    el.addEventListener('dragstart', () => {
+      draggedTask = {...t, id: uid()};
+      dragSource = 'bank';
+    });
+
+    el.addEventListener('dragend', () => {
+      draggedTask = null;
+      dragSource = null;
+    });
+
+    bank.appendChild(el);
+  });
+
+  const cells = document.querySelectorAll('.cal-day');
+  cells.forEach(cell => {
+    cell.addEventListener('drop', e => {
+      if (dragSource === 'bank' && draggedTask) {
+        e.preventDefault();
+        const day = parseInt(cell.dataset.day);
+        const wData = getWeekData(currentWeek);
+        if (!wData[day]) wData[day] = [];
+        wData[day].push({...draggedTask, id: uid()});
+        showToast('Task added');
+        renderCalendar();
+      }
+    });
+  });
+}
+
+function changeWeek(dir) {
+  currentWeek = Math.max(0, Math.min(WEEK_STARTS.length - 1, currentWeek + dir));
+  renderCalendar();
+  setTimeout(renderTaskBank, 50);
+}
+
+function resetWeek() {
+  delete scheduleData[currentWeek];
+  renderCalendar();
+  showToast('Week reset to defaults');
+}
+
+function openModal() {
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('task-name').focus();
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  document.getElementById('task-name').value = '';
+}
+
+function addTask() {
+  const name = document.getElementById('task-name').value.trim();
+  const type = document.getElementById('task-type').value;
+  const day = parseInt(document.getElementById('task-day').value);
+  if (!name) { showToast('Enter a task name'); return; }
+  const wData = getWeekData(currentWeek);
+  if (!wData[day]) wData[day] = [];
+  wData[day].push({id: uid(), text: name, type});
+  closeModal();
+  renderCalendar();
+  setTimeout(renderTaskBank, 50);
+  showToast('Task added to schedule');
+}
+
+function updateProgress() {
+  const today = new Date();
+  const start = new Date('2026-06-01');
+  const examTarget = new Date('2026-09-15');
+  const total = examTarget - start;
+  const elapsed = Math.max(0, today - start);
+  const pct = Math.min(100, Math.round((elapsed / total) * 100));
+  document.getElementById('study-pct').textContent = pct + '%';
+  document.getElementById('study-bar').style.width = pct + '%';
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal')) closeModal();
+});
+
+document.getElementById('task-name').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addTask();
+});
+
+// Nav active state
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  const sections = ['#roadmap','#security','#daily','#schedule'];
+  const current = sections.find(s => {
+    const el = document.querySelector(s);
+    if (!el) return false;
+    const rect = el.getBoundingClientRect();
+    return rect.top <= 100 && rect.bottom > 0;
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === current);
+  });
+});
+
+renderCalendar();
+renderTaskBank();
+</script>
+</body>
+</html>
